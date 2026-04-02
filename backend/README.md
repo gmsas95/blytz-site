@@ -1,0 +1,18 @@
+# Backend
+
+Go control plane for Blytz.site.
+
+Initial scaffold includes:
+
+- API entrypoint
+- worker entrypoint
+- config loading
+- health endpoint
+- first backend unit test
+
+Next steps should follow:
+
+- `docs/canonical/API_CONTRACT.md`
+- `docs/canonical/DATA_MODEL.md`
+- `docs/implementation/ROADMAP.md`
+- `docs/implementation/FEATURE_CHECKLIST.md`
