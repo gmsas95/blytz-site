@@ -7,8 +7,10 @@ import (
 	"github.com/blytz-site/control-plane/internal/application"
 	"github.com/blytz-site/control-plane/internal/config"
 	"github.com/blytz-site/control-plane/internal/domain"
+	cloudflareexec "github.com/blytz-site/control-plane/internal/infrastructure/cloudflare"
 	"github.com/blytz-site/control-plane/internal/infrastructure/persistence/memory"
 	postgresstore "github.com/blytz-site/control-plane/internal/infrastructure/persistence/postgres"
+	stripeinfra "github.com/blytz-site/control-plane/internal/infrastructure/stripe"
 )
 
 var ErrDatabaseRequired = errors.New("database_url is required outside development and test environments")
@@ -19,12 +21,15 @@ type siteRepository interface {
 }
 
 type App struct {
-	Templates    application.TemplateService
-	Sites        application.SiteService
-	Billing      application.BillingService
-	Provisioning application.ProvisioningService
-	sitesRepo    siteRepository
-	closer       func() error
+	Templates          application.TemplateService
+	Sites              application.SiteService
+	Billing            application.BillingService
+	Provisioning       application.ProvisioningService
+	Admin              application.AdminService
+	StripeVerifier     stripeinfra.Verifier
+	CloudflareExecutor cloudflareexec.Executor
+	sitesRepo          siteRepository
+	closer             func() error
 }
 
 func NewApp(ctx context.Context, cfg config.Config) (*App, error) {
@@ -43,12 +48,15 @@ func NewApp(ctx context.Context, cfg config.Config) (*App, error) {
 		}
 
 		return &App{
-			Templates:    application.NewTemplateService(store),
-			Sites:        application.NewSiteService(store, store, store, store, store, cfg.BaseDomain),
-			Billing:      application.NewBillingService(store, store),
-			Provisioning: application.NewProvisioningService(store),
-			sitesRepo:    store,
-			closer:       store.Close,
+			Templates:          application.NewTemplateService(store),
+			Sites:              application.NewSiteService(store, store, store, store, store, cfg.BaseDomain),
+			Billing:            application.NewBillingService(store, store),
+			Provisioning:       application.NewProvisioningService(store, store, store),
+			Admin:              application.NewAdminService(store, store),
+			StripeVerifier:     stripeinfra.NewVerifier(cfg.StripeWebhookSecret, cfg.AppEnv != "development" && cfg.AppEnv != "test"),
+			CloudflareExecutor: cloudflareexec.NewExecutor(cloudflareexec.NewClient(cfg.CloudflareAPIBaseURL, cfg.CloudflareAPIToken, cfg.CloudflareAccountID, cfg.CloudflareZoneID, nil), cfg.BaseDomain),
+			sitesRepo:          store,
+			closer:             store.Close,
 		}, nil
 	}
 
@@ -58,11 +66,14 @@ func NewApp(ctx context.Context, cfg config.Config) (*App, error) {
 
 	store := memory.NewStore()
 	return &App{
-		Templates:    application.NewTemplateService(store),
-		Sites:        application.NewSiteService(store, store, store, store, store, cfg.BaseDomain),
-		Billing:      application.NewBillingService(store, store),
-		Provisioning: application.NewProvisioningService(store),
-		sitesRepo:    store,
+		Templates:          application.NewTemplateService(store),
+		Sites:              application.NewSiteService(store, store, store, store, store, cfg.BaseDomain),
+		Billing:            application.NewBillingService(store, store),
+		Provisioning:       application.NewProvisioningService(store, store, store),
+		Admin:              application.NewAdminService(store, store),
+		StripeVerifier:     stripeinfra.NewVerifier(cfg.StripeWebhookSecret, false),
+		CloudflareExecutor: cloudflareexec.NewExecutor(cloudflareexec.NewClient(cfg.CloudflareAPIBaseURL, cfg.CloudflareAPIToken, cfg.CloudflareAccountID, cfg.CloudflareZoneID, nil), cfg.BaseDomain),
+		sitesRepo:          store,
 	}, nil
 }
 

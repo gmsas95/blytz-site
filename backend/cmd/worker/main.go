@@ -16,10 +16,10 @@ func main() {
 	}
 	defer func() { _ = app.Close() }()
 
-	pending, err := app.Provisioning.ListPendingJobs(context.Background())
+	processed, err := app.Provisioning.ProcessPendingJobs(context.Background(), app.CloudflareExecutor)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	log.Printf("worker discovered %d pending provisioning jobs; execution not implemented yet", len(pending))
+	log.Printf("worker processed %d provisioning jobs through cloudflare executor boundary", len(processed))
 }

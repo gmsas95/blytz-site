@@ -1,10 +1,15 @@
 package domain
 
 const (
-	AuditActorTypeSystem  = "system"
-	AuditEntityTypeSite   = "site"
-	AuditActionCreateSite = "site.create"
-	AuditOutcomeSuccess   = "success"
+	AuditActorTypeSystem           = "system"
+	AuditEntityTypeSite            = "site"
+	AuditEntityTypeProvisionJob    = "provision_job"
+	AuditActionCreateSite          = "site.create"
+	AuditActionProvisionJobStarted = "provision_job.started"
+	AuditActionProvisionJobFailed  = "provision_job.failed"
+	AuditActionProvisionJobDone    = "provision_job.succeeded"
+	AuditOutcomeSuccess            = "success"
+	AuditOutcomeFailure            = "failure"
 )
 
 type AuditEvent struct {

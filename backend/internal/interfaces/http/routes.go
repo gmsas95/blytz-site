@@ -73,6 +73,11 @@ func routes(cfg config.Config, app *App) stdhttp.Handler {
 			return
 		}
 
+		if err := app.StripeVerifier.Verify(body, r.Header.Get("Stripe-Signature")); err != nil {
+			writeJSON(w, stdhttp.StatusBadRequest, errorResponse{Error: "invalid stripe signature"})
+			return
+		}
+
 		event, err := app.Billing.HandleStripeWebhook(r.Context(), body)
 		if err != nil {
 			writeBillingError(w, err)
@@ -86,6 +91,36 @@ func routes(cfg config.Config, app *App) stdhttp.Handler {
 				"status": domain.StripeWebhookAcceptedStatus,
 			},
 		})
+	})
+
+	mux.HandleFunc("/api/v1/admin/jobs", func(w stdhttp.ResponseWriter, r *stdhttp.Request) {
+		if r.Method != stdhttp.MethodGet {
+			writeJSON(w, stdhttp.StatusMethodNotAllowed, errorResponse{Error: "method not allowed"})
+			return
+		}
+
+		items, err := app.Admin.ListJobs(r.Context())
+		if err != nil {
+			writeJSON(w, stdhttp.StatusInternalServerError, errorResponse{Error: "failed to list jobs"})
+			return
+		}
+
+		writeJSON(w, stdhttp.StatusOK, map[string]any{"items": items})
+	})
+
+	mux.HandleFunc("/api/v1/admin/audit-events", func(w stdhttp.ResponseWriter, r *stdhttp.Request) {
+		if r.Method != stdhttp.MethodGet {
+			writeJSON(w, stdhttp.StatusMethodNotAllowed, errorResponse{Error: "method not allowed"})
+			return
+		}
+
+		items, err := app.Admin.ListAuditEvents(r.Context())
+		if err != nil {
+			writeJSON(w, stdhttp.StatusInternalServerError, errorResponse{Error: "failed to list audit events"})
+			return
+		}
+
+		writeJSON(w, stdhttp.StatusOK, map[string]any{"items": items})
 	})
 
 	return mux

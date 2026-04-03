@@ -13,6 +13,16 @@ type Site struct {
 	EmDashVersion   string `json:"emdash_version"`
 	Status          string `json:"status"`
 	SiteURL         string `json:"site_url,omitempty"`
+	WorkerName      string `json:"worker_name,omitempty"`
+	D1DatabaseID    string `json:"d1_database_id,omitempty"`
+	R2BucketName    string `json:"r2_bucket_name,omitempty"`
+}
+
+type SiteProvisionUpdate struct {
+	SiteID       string
+	WorkerName   string
+	D1DatabaseID string
+	R2BucketName string
 }
 
 type CreateSiteInput struct {

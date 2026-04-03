@@ -36,10 +36,48 @@ func (s *Store) Ping(ctx context.Context) error {
 }
 
 func (s *Store) Setup(ctx context.Context) error {
-	if _, err := s.db.ExecContext(ctx, migrations.Initial()); err != nil {
+	if _, err := s.db.ExecContext(ctx, `
+		CREATE TABLE IF NOT EXISTS schema_migrations (
+			name TEXT PRIMARY KEY,
+			applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+		)
+	`); err != nil {
 		return err
 	}
 
+	for _, name := range migrations.Names() {
+		applied, err := s.migrationApplied(ctx, name)
+		if err != nil {
+			return err
+		}
+		if applied {
+			continue
+		}
+
+		if _, err := s.db.ExecContext(ctx, migrations.SQL(name)); err != nil {
+			return err
+		}
+		if _, err := s.db.ExecContext(ctx, `INSERT INTO schema_migrations (name) VALUES ($1)`, name); err != nil {
+			return err
+		}
+	}
+
+	return s.seedApprovedTemplates(ctx)
+}
+
+func (s *Store) migrationApplied(ctx context.Context, name string) (bool, error) {
+	row := s.db.QueryRowContext(ctx, `SELECT 1 FROM schema_migrations WHERE name = $1`, name)
+	var one int
+	if err := row.Scan(&one); err != nil {
+		if err == sql.ErrNoRows {
+			return false, nil
+		}
+		return false, err
+	}
+	return true, nil
+}
+
+func (s *Store) seedApprovedTemplates(ctx context.Context) error {
 	for _, spec := range domain.ApprovedTemplateSpecs() {
 		featuresJSON, err := json.Marshal(spec.Features)
 		if err != nil {
@@ -74,7 +112,12 @@ func MigrationText() string {
 }
 
 func HasEmbeddedMigration() bool {
-	return len(bytes.TrimSpace([]byte(migrations.Initial()))) > 0
+	for _, name := range migrations.Names() {
+		if len(bytes.TrimSpace([]byte(migrations.SQL(name)))) == 0 {
+			return false
+		}
+	}
+	return true
 }
 
 func (s *Store) ListActive(ctx context.Context) ([]domain.SiteTemplate, error) {
@@ -141,7 +184,7 @@ func (s *Store) CreateSite(ctx context.Context, site domain.Site) (domain.Site, 
 
 func (s *Store) ListSites(ctx context.Context) ([]domain.Site, error) {
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT id, COALESCE(user_id, ''), COALESCE(subscription_id, ''), name, slug, template_code, template_version, emdash_version, status, COALESCE(site_url, '')
+		SELECT id, COALESCE(user_id, ''), COALESCE(subscription_id, ''), name, slug, template_code, template_version, emdash_version, status, COALESCE(site_url, ''), COALESCE(worker_name, ''), COALESCE(d1_database_id, ''), COALESCE(r2_bucket_name, '')
 		FROM sites
 		ORDER BY created_at DESC
 	`)
@@ -153,13 +196,25 @@ func (s *Store) ListSites(ctx context.Context) ([]domain.Site, error) {
 	items := []domain.Site{}
 	for rows.Next() {
 		var item domain.Site
-		if err := rows.Scan(&item.ID, &item.UserID, &item.SubscriptionID, &item.Name, &item.Slug, &item.TemplateCode, &item.TemplateVersion, &item.EmDashVersion, &item.Status, &item.SiteURL); err != nil {
+		if err := rows.Scan(&item.ID, &item.UserID, &item.SubscriptionID, &item.Name, &item.Slug, &item.TemplateCode, &item.TemplateVersion, &item.EmDashVersion, &item.Status, &item.SiteURL, &item.WorkerName, &item.D1DatabaseID, &item.R2BucketName); err != nil {
 			return nil, err
 		}
 		items = append(items, item)
 	}
 
 	return items, rows.Err()
+}
+
+func (s *Store) UpdateSiteProvisioningResources(ctx context.Context, update domain.SiteProvisionUpdate) error {
+	_, err := s.db.ExecContext(ctx, `
+		UPDATE sites
+		SET worker_name = NULLIF($2, ''),
+			d1_database_id = NULLIF($3, ''),
+			r2_bucket_name = NULLIF($4, ''),
+			updated_at = NOW()
+		WHERE id = $1
+	`, update.SiteID, update.WorkerName, update.D1DatabaseID, update.R2BucketName)
+	return err
 }
 
 func (s *Store) GetSubscriptionByID(ctx context.Context, id string) (domain.Subscription, bool, error) {
@@ -248,6 +303,40 @@ func (s *Store) UpdateProvisionJobStatus(ctx context.Context, id string, status 
 		WHERE id = $1
 	`, id, status, lastError)
 	return err
+}
+
+func (s *Store) CreateProvisionJobStep(ctx context.Context, step domain.ProvisionJobStep) (domain.ProvisionJobStep, error) {
+	_, err := s.db.ExecContext(ctx, `
+		INSERT INTO provision_job_steps (id, job_id, step_name, status, metadata_json, error_message)
+		VALUES ($1, $2, $3, $4, $5::jsonb, NULLIF($6, ''))
+	`, step.ID, step.JobID, step.StepName, step.Status, step.MetadataJSON, step.ErrorMessage)
+	if err != nil {
+		return domain.ProvisionJobStep{}, err
+	}
+	return step, nil
+}
+
+func (s *Store) ListProvisionJobSteps(ctx context.Context, jobID string) ([]domain.ProvisionJobStep, error) {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT id, job_id, step_name, status, COALESCE(metadata_json::text, '{}'), COALESCE(error_message, '')
+		FROM provision_job_steps
+		WHERE job_id = $1
+		ORDER BY created_at ASC
+	`, jobID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	items := []domain.ProvisionJobStep{}
+	for rows.Next() {
+		var item domain.ProvisionJobStep
+		if err := rows.Scan(&item.ID, &item.JobID, &item.StepName, &item.Status, &item.MetadataJSON, &item.ErrorMessage); err != nil {
+			return nil, err
+		}
+		items = append(items, item)
+	}
+	return items, rows.Err()
 }
 
 func (s *Store) CreateAuditEvent(ctx context.Context, event domain.AuditEvent) (domain.AuditEvent, error) {

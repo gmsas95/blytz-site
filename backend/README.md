@@ -6,6 +6,7 @@ Initial scaffold includes:
 
 - API entrypoint
 - worker entrypoint
+- smoke deploy entrypoint
 - config loading
 - health endpoint
 - first backend unit test
@@ -16,3 +17,4 @@ Next steps should follow:
 - `docs/canonical/DATA_MODEL.md`
 - `docs/implementation/ROADMAP.md`
 - `docs/implementation/FEATURE_CHECKLIST.md`
+- `backend/SMOKE_TEST.md`

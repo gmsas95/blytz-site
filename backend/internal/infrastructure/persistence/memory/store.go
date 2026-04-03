@@ -16,6 +16,7 @@ type Store struct {
 	sites         []domain.Site
 	subscriptions []domain.Subscription
 	jobs          []domain.ProvisionJob
+	jobSteps      []domain.ProvisionJobStep
 	auditEvents   []domain.AuditEvent
 }
 
@@ -25,6 +26,7 @@ func NewStore() *Store {
 		sites:         []domain.Site{},
 		subscriptions: []domain.Subscription{},
 		jobs:          []domain.ProvisionJob{},
+		jobSteps:      []domain.ProvisionJobStep{},
 		auditEvents:   []domain.AuditEvent{},
 	}
 }
@@ -72,6 +74,23 @@ func (s *Store) ListSites(_ context.Context) ([]domain.Site, error) {
 	items := make([]domain.Site, len(s.sites))
 	copy(items, s.sites)
 	return items, nil
+}
+
+func (s *Store) UpdateSiteProvisioningResources(_ context.Context, update domain.SiteProvisionUpdate) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	for index, item := range s.sites {
+		if item.ID == update.SiteID {
+			item.WorkerName = update.WorkerName
+			item.D1DatabaseID = update.D1DatabaseID
+			item.R2BucketName = update.R2BucketName
+			s.sites[index] = item
+			return nil
+		}
+	}
+
+	return nil
 }
 
 func (s *Store) GetSubscriptionByID(_ context.Context, id string) (domain.Subscription, bool, error) {
@@ -132,6 +151,27 @@ func (s *Store) UpdateProvisionJobStatus(_ context.Context, id string, status st
 	}
 
 	return nil
+}
+
+func (s *Store) CreateProvisionJobStep(_ context.Context, step domain.ProvisionJobStep) (domain.ProvisionJobStep, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	s.jobSteps = append(s.jobSteps, step)
+	return step, nil
+}
+
+func (s *Store) ListProvisionJobSteps(_ context.Context, jobID string) ([]domain.ProvisionJobStep, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	items := make([]domain.ProvisionJobStep, 0)
+	for _, item := range s.jobSteps {
+		if item.JobID == jobID {
+			items = append(items, item)
+		}
+	}
+	return items, nil
 }
 
 func (s *Store) CreateAuditEvent(_ context.Context, event domain.AuditEvent) (domain.AuditEvent, error) {
