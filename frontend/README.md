@@ -1,3 +1,12 @@
+---
+type: readme
+title: Frontend
+resource: blytz-site
+description: "Next.js marketing site and dashboard for Blytz.site."
+tags: [nextjs]
+updated: 2026-06-18
+---
+
 # Frontend
 
 Next.js marketing site and dashboard for Blytz.site.

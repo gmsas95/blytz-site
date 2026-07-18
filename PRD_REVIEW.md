@@ -1,3 +1,12 @@
+---
+type: guide
+title: Blytz.site PRD Review
+resource: blytz-site
+description: "This document is now a concise review companion to the canonical docs in `docs/canonical/`."
+tags: [cloudflare, go]
+updated: 2026-06-18
+---
+
 # Blytz.site PRD Review
 
 This document is now a concise review companion to the canonical docs in `docs/canonical/`.

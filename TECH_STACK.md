@@ -1,3 +1,12 @@
+---
+type: architecture
+title: Blytz.site Tech Stack
+resource: blytz-site
+description: "Recommended stack for the Blytz.site MVP."
+tags: [architecture, cloudflare, d1, go, nextjs, postgresql, r2, redis, stripe, tailwind, typescript, workers]
+updated: 2026-06-18
+---
+
 # Blytz.site Tech Stack
 
 Recommended stack for the Blytz.site MVP.

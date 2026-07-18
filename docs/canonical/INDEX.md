@@ -1,3 +1,12 @@
+---
+type: guide
+title: Canonical Docs Index
+resource: blytz-site
+description: "This directory is the single source of truth for Blytz.site product and platform contracts."
+tags: [canonical, go]
+updated: 2026-06-18
+---
+
 # Canonical Docs Index
 
 This directory is the single source of truth for Blytz.site product and platform contracts.

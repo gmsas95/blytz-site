@@ -1,3 +1,12 @@
+---
+type: policy
+title: Plugin Policy
+resource: blytz-site
+description: "Use a Hostinger-style plugin policy."
+tags: [canonical, cloudflare, go]
+updated: 2026-06-18
+---
+
 # Plugin Policy
 
 ## Policy Model

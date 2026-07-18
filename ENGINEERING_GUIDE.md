@@ -1,3 +1,12 @@
+---
+type: guide
+title: Engineering Guide
+resource: blytz-site
+description: "This is the canonical engineering workflow guide for Blytz.site."
+tags: [cloudflare, go, guide, postgresql, stripe, workers]
+updated: 2026-06-18
+---
+
 # Engineering Guide
 
 This is the canonical engineering workflow guide for Blytz.site.

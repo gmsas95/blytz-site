@@ -1,3 +1,12 @@
+---
+type: api_contract
+title: API Contract
+resource: blytz-site
+description: "This is the minimum required Blytz control-plane API surface for MVP."
+tags: [api, canonical, stripe]
+updated: 2026-06-18
+---
+
 # API Contract
 
 This is the minimum required Blytz control-plane API surface for MVP.

@@ -1,3 +1,12 @@
+---
+type: plan
+title: Feature Checklist
+resource: blytz-site
+description: "This document tracks feature completion state."
+tags: [checklist, cloudflare, d1, go, implementation, postgresql, r2, stripe]
+updated: 2026-06-18
+---
+
 # Feature Checklist
 
 This document tracks feature completion state.

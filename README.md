@@ -1,3 +1,12 @@
+---
+type: readme
+title: Blytz.site
+resource: blytz-site
+description: "One-click EmDash deployment for SMEs and creators."
+tags: [cloudflare, d1, go, nextjs, postgresql, r2, workers]
+updated: 2026-06-18
+---
+
 # Blytz.site
 
 One-click EmDash deployment for SMEs and creators.

@@ -1,3 +1,12 @@
+---
+type: overview
+title: North Star
+resource: blytz-site
+description: "Blytz.site is a one-click EmDash deployment platform."
+tags: [canonical, cloudflare, go, product]
+updated: 2026-06-18
+---
+
 # North Star
 
 ## Product Identity

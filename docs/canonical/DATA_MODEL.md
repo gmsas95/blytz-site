@@ -1,3 +1,12 @@
+---
+type: data_model
+title: Data Model
+resource: blytz-site
+description: "This is the minimum required platform data model for MVP."
+tags: [canonical, d1, data-model, r2, stripe]
+updated: 2026-06-18
+---
+
 # Data Model
 
 This is the minimum required platform data model for MVP.

@@ -1,3 +1,12 @@
+---
+type: spec
+title: MVP Spec
+resource: blytz-site
+description: "Launch the smallest Blytz.site that credibly delivers one-click EmDash deployment."
+tags: [canonical, cloudflare, d1, go, r2, stripe]
+updated: 2026-06-18
+---
+
 # MVP Spec
 
 ## Goal

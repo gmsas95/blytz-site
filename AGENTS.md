@@ -1,3 +1,8 @@
+## Global Standards
+The rules in `~/.config/opencode/AGENTS.md` apply to all sessions.
+These global rules (Verify-After-Complete, Diagnose-First, Plan-First, OKF Documentation Standard) are MANDATORY
+and take precedence over any conflicting project-level instructions.
+
 # Blytz.site - Agent Guide
 
 > Tech baseline: Next.js + Go + Postgres + Stripe + Cloudflare API + EmDash

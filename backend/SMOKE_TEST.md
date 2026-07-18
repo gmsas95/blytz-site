@@ -1,3 +1,12 @@
+---
+type: guide
+title: Backend Smoke Test
+resource: blytz-site
+description: "This is the shortest path to verify whether Blytz can hit Cloudflare and attempt the provisioning flow."
+tags: [cloudflare, d1, go, postgresql, r2, stripe, testing]
+updated: 2026-06-18
+---
+
 # Backend Smoke Test
 
 This is the shortest path to verify whether Blytz can hit Cloudflare and attempt the provisioning flow.

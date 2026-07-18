@@ -1,3 +1,12 @@
+---
+type: guide
+title: Deployment Guide
+resource: blytz-site
+description: "This document summarizes deployment behavior."
+tags: [cloudflare, d1, deployment, go, nextjs, postgresql, r2, stripe]
+updated: 2026-06-18
+---
+
 # Deployment Guide
 
 This document summarizes deployment behavior.

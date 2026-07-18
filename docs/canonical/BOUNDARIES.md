@@ -1,3 +1,12 @@
+---
+type: boundaries
+title: Boundaries
+resource: blytz-site
+description: "Blytz is a deployment and hosting platform."
+tags: [architecture, canonical, cloudflare, go]
+updated: 2026-06-18
+---
+
 # Boundaries
 
 ## Product Boundary

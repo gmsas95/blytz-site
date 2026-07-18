@@ -1,3 +1,12 @@
+---
+type: guide
+title: Testing Guide
+resource: blytz-site
+description: "Use this guide as the minimum validation bar for Blytz.site."
+tags: [cloudflare, go, stripe, testing]
+updated: 2026-06-18
+---
+
 # Testing Guide
 
 Use this guide as the minimum validation bar for Blytz.site.
